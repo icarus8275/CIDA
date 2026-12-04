@@ -303,12 +303,12 @@ export const MESSAGES: Record<string, Record<Locale, string>> = {
   },
   "teach.copyTo": { en: "Copy to another course", ko: "다른 수업으로 복사" },
   "teach.copyToTitle": {
-    en: "Copy CIDA codes",
-    ko: "CIDA 코드 복사",
+    en: "Copy this course",
+    ko: "이 수업 복사",
   },
   "teach.copyToLead": {
-    en: "This copies CIDA standard codes onto matching assignments, quizzes, exams, and projects (same type and number). Titles, OneDrive links, and syllabus links on the destination stay as they are. Items that exist on only one course are left unchanged. Codes that are not on the destination course catalog are skipped.",
-    ko: "같은 유형·번호의 과제·퀴즈·시험·프로젝트에 CIDA 표준 코드만 복사합니다. 대상 수업의 제목, OneDrive 링크, 실라버스 링크는 그대로입니다. 한쪽에만 있는 항목은 건드리지 않습니다. 대상 과목 표준 목록에 없는 코드는 건너뜁니다.",
+    en: "Existing assignments, quizzes, exams, projects, and CIDA codes on the destination are deleted first, then replaced with this course. OneDrive and syllabus links are not copied. Faculty assignments are not changed. Codes that are not on the destination course are skipped.",
+    ko: "대상 수업의 과제·퀴즈·시험·프로젝트와 CIDA 코드를 먼저 삭제한 뒤, 이 수업 내용으로 바꿉니다. OneDrive·실라버스 링크는 복사하지 않습니다. 교수 배정은 그대로입니다. 대상 과목 표준 코드에 없는 코드는 건너뜁니다.",
   },
   "teach.copyToSource": { en: "From", ko: "복사할 수업" },
   "teach.copyToTarget": { en: "Copy to", ko: "붙여넣을 수업" },
@@ -318,8 +318,8 @@ export const MESSAGES: Record<string, Record<Locale, string>> = {
     ko: "붙여넣을 다른 담당 수업이 없습니다.",
   },
   "teach.copyToDone": {
-    en: "Copied CIDA codes.",
-    ko: "CIDA 코드를 복사했습니다.",
+    en: "Copied course contents.",
+    ko: "수업 내용을 복사했습니다.",
   },
   "teach.copyToFail": {
     en: "Could not copy. Try again.",

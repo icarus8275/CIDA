@@ -133,7 +133,7 @@ export async function listCopyTargetSections(opts: {
   return rows.map(({ id, label }) => ({ id, label }));
 }
 
-/** Copy CIDA codes from matching items (same type and number). Leaves destination titles, OneDrive links, and syllabus links unchanged. */
+/** Replace the destination section's items with the source items (type, title, standards). Does not copy OneDrive or syllabus links, and does not change faculty assignments. */
 export async function copyCourseContents(opts: {
   actor: Actor;
   sourceSectionId: string;
@@ -203,15 +203,17 @@ export async function copyCourseContents(opts: {
     allowedCodeIdsForSection(targetWriteId),
   ]);
 
-  const targetByKey = new Map(
-    targetItems.map((item) => [`${item.itemTypeId}:${item.number}`, item])
-  );
+  const clearSectionIds = [...new Set([targetWriteId, targetSection.id])];
+  const clearItemIds = targetItems.map((item) => item.id);
 
-  let copied = 0;
   await prisma.$transaction(async (tx) => {
+    if (clearItemIds.length > 0) {
+      await tx.courseItem.deleteMany({ where: { id: { in: clearItemIds } } });
+    }
+    await tx.courseItem.deleteMany({
+      where: { sectionId: { in: clearSectionIds } },
+    });
     for (const item of sourceItems) {
-      const target = targetByKey.get(`${item.itemTypeId}:${item.number}`);
-      if (!target) continue;
       const codeNumberIds = [
         ...new Set(
           item.codes
@@ -219,18 +221,21 @@ export async function copyCourseContents(opts: {
             .filter((id) => allowedCodes.has(id))
         ),
       ];
-      await tx.courseItemCode.deleteMany({
-        where: { courseItemId: target.id },
+      await tx.courseItem.create({
+        data: {
+          sectionId: targetWriteId,
+          itemTypeId: item.itemTypeId,
+          number: item.number,
+          title: item.title,
+          sortOrder: item.sortOrder,
+          onSiteDisplay: item.onSiteDisplay,
+          codes: codeNumberIds.length
+            ? {
+                create: codeNumberIds.map((codeNumberId) => ({ codeNumberId })),
+              }
+            : undefined,
+        },
       });
-      if (codeNumberIds.length > 0) {
-        await tx.courseItemCode.createMany({
-          data: codeNumberIds.map((codeNumberId) => ({
-            courseItemId: target.id,
-            codeNumberId,
-          })),
-        });
-      }
-      copied += 1;
     }
   });
 
@@ -241,11 +246,11 @@ export async function copyCourseContents(opts: {
   ]);
   await logActivity(
     opts.actor,
-    `${who} copied CIDA codes from ${fromPath ?? "a course"} to ${toPath ?? "a course"}`,
-    `${who} 님이 ${fromPath ?? "과목"}의 CIDA 코드를 ${toPath ?? "과목"}(으)로 복사했습니다`
+    `${who} copied course items from ${fromPath ?? "a course"} to ${toPath ?? "a course"}`,
+    `${who} 님이 ${fromPath ?? "과목"}의 항목을 ${toPath ?? "과목"}(으)로 복사했습니다`
   );
 
-  return { copied };
+  return { copied: sourceItems.length };
 }
 
 export async function clearSectionItems(opts: {
